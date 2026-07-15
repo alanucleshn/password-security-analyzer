@@ -1,2 +1,2 @@
--colorama
--requests
+pip install colorama
+pip install requests
