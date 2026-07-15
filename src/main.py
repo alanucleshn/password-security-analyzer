@@ -33,10 +33,14 @@ def main():
     print("\n" + "-" * 20 + " Security Check " + "-" * 20)
     is_breached = check_password_breach(password)
 
-    if is_breached:
-        print(f"{Fore.RED}⚠️ WARNING! This password has appeared in data breaches.")
-    else:
+    if is_breached is True:
+        print(f"{Fore.RED}⚠️ WARNING! This password has appeared in known data breaches.")
+
+    elif is_breached is False:
         print(f"{Fore.GREEN}✓ This password does not appear in known breach databases.")
 
+    else:
+        print(f"{Fore.YELLOW}⚠️ Unable to verify the password against the breach database. Please check your internet connection.")
+
 if __name__ == "__main__":
-    main()
+    main()  

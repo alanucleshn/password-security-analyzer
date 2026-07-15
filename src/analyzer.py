@@ -1,4 +1,7 @@
-import re, math, hashlib, requests
+import re 
+import math
+import hashlib
+import requests
 from colorama import Fore, Style
 
 
@@ -9,7 +12,8 @@ def analyze_password(password: str):
     #analyze the complete password
     entropy = calculate_entropy(password)
     # modern GPU: 10^10 hashes por segundo
-    crack_time_seconds = (2**entropy) / 10**10
+    GPU_HASHES_PER_SECOND = 10**10
+    crack_time_seconds = (2**entropy) / GPU_HASHES_PER_SECOND
 
     results = {
         "length": len(password) >= 12,
@@ -18,7 +22,7 @@ def analyze_password(password: str):
         "number": bool(re.search(r"\d", password)),
         "special": bool(re.search(SPECIAL_CHARACTERS, password)),
         "entropy": entropy,
-        "crack_time": get_readable_time(crack_time_seconds)        
+        "crack_time": format_crack_time(crack_time_seconds)        
     }
 
     return results
@@ -37,7 +41,7 @@ def calculate_entropy(password: str):
     entropy = len(password) * math.log2(pool_size)
     return entropy
 
-def get_readable_time(seconds):
+def format_crack_time(seconds):
     if seconds < 60: return f"{seconds:.2f} seconds"
     minutes = seconds / 60
     if minutes < 60: return f"{minutes:.2f} minutes"
@@ -49,21 +53,37 @@ def get_readable_time(seconds):
     
     return seconds
 
-def check_password_breach(password: str):
-    # We convert the password to SHA-1 and then to hexadecimal
-    sha1password = hashlib.sha1(password.encode('utf-8')).hexdigest().upper()
-    
-    # We only send the first 5 characters to the API.
-    prefix = sha1password[:5]
-    suffix = sha1password[5:]
-    
+def check_password_breach(password: str) -> bool | None:
+    """
+    Checks whether a password has appeared in known data breaches using
+    the Have I Been Pwned (HIBP) API and the k-anonymity model.
+
+    Returns:
+        True:  Password found in a breach.
+        False: Password not found.
+        None:  Unable to connect to the API.
+    """
+
+    # Convert password to SHA-1 hash
+    sha1_password = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
+
+    # Split hash following the k-anonymity protocol
+    prefix = sha1_password[:5]
+    suffix = sha1_password[5:]
+
     url = f"https://api.pwnedpasswords.com/range/{prefix}"
-    response = requests.get(url)
-    
-    if response.status_code != 200:
-        return False # Error querying API
-    
-    # The API returns a list of hashes. We check if our suffix is ​​there.
-    if suffix in response.text:
-        return True # ¡Password leaked!
+
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+
+    except requests.RequestException:
+        return None
+
+    # Search for the remaining hash suffix in the API response
+    for line in response.text.splitlines():
+        hash_suffix, _ = line.split(":")
+        if hash_suffix == suffix:
+            return True
+
     return False

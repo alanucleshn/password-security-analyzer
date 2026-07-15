@@ -1,5 +1,6 @@
 # Password Security & Breach Analyzer
 
+Python • Cybersecurity • CLI • HaveIBeenPwned API • Password Security
 A security-focused command-line tool designed to evaluate password resilience and check for compromised credentials.
 
 ## Features
@@ -14,11 +15,30 @@ A security-focused command-line tool designed to evaluate password resilience an
 - **Local Analysis**: Entropy calculations are performed strictly locally.
 - **Privacy by Design**: Breach checks utilize the k-anonymity protocol via the Pwned Passwords API. This ensures that the full password is never transmitted or stored, protecting the user's credentials from exposure.
 
+## Demo
+
+<img src="images/demo.png" width="800">
+
 ## Installation
 
-Ensure you have Python installed, then run:
+```bash
+git clone https://github.com/alanucleshn/password-security-analyzer.git
+
+cd password-security-analyzer
+
+python -m venv .venv
+
+source .venv/bin/activate
+```
+
+Windows
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
 
 ```bash
-pip install requests colorama
+pip install -r requirements.txt
+
 python src/main.py
 ```
