@@ -1,4 +1,4 @@
-import re, math
+import re, math, hashlib, requests
 from colorama import Fore, Style
 
 
@@ -48,3 +48,22 @@ def get_readable_time(seconds):
     return f"{days/365:.2f} years"
     
     return seconds
+
+def check_password_breach(password: str):
+    # We convert the password to SHA-1 and then to hexadecimal
+    sha1password = hashlib.sha1(password.encode('utf-8')).hexdigest().upper()
+    
+    # We only send the first 5 characters to the API.
+    prefix = sha1password[:5]
+    suffix = sha1password[5:]
+    
+    url = f"https://api.pwnedpasswords.com/range/{prefix}"
+    response = requests.get(url)
+    
+    if response.status_code != 200:
+        return False # Error querying API
+    
+    # The API returns a list of hashes. We check if our suffix is ​​there.
+    if suffix in response.text:
+        return True # ¡Password leaked!
+    return False

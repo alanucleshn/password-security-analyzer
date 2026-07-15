@@ -1,4 +1,4 @@
-from analyzer import analyze_password
+from analyzer import analyze_password, check_password_breach
 from colorama import init, Fore, Style
 
 init(autoreset=True)
@@ -28,6 +28,15 @@ def main():
     # Lógica de colores para el tiempo de crackeo
     color = Fore.RED if result['entropy'] < 60 else Fore.GREEN
     print(f"Estimated time to crack: {color}{result['crack_time']}")
+
+    #Leaked or no
+    print("\n" + "-" * 20 + " Security Check " + "-" * 20)
+    is_breached = check_password_breach(password)
+
+    if is_breached:
+        print(f"{Fore.RED}⚠️ WARNING! This password has appeared in data breaches.")
+    else:
+        print(f"{Fore.GREEN}✓ This password does not appear in known breach databases.")
 
 if __name__ == "__main__":
     main()
